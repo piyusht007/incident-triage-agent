@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.12"]
+        include:
+          - os: windows-latest
+            python-version: "3.12"
+    env:
+      # Offline path: hashing embedder + deterministic mock LLM. No API keys needed.
+      TRIAGE_EMBEDDER: hashing
+      TRIAGE_LLM_PROVIDER: mock
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Tests (pytest)
+        run: pytest -q
+
+      - name: Build synthetic data + index
+        run: |
+          triage seed-logs
+          triage ingest
+
+      - name: Offline eval gate (50 golden questions)
+        run: triage eval --output eval-results.json
+
+      - name: Triage demo (real stdio MCP round-trip)
+        run: triage ask --mcp "INC-1002: order confirmation emails are late and the orders queue keeps growing"
+
+      - name: Diagrams are up to date with their generator
+        if: runner.os == 'Linux'
+        run: |
+          python docs/diagrams/build_svgs.py
+          git diff --exit-code -- docs/diagrams
+
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-results-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: eval-results.json
+          if-no-files-found: ignore
