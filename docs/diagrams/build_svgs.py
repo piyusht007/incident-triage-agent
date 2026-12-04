@@ -97,7 +97,7 @@ LEGEND = ["llm", "loop", "mcp", "python", "markdown", "bm25", "numpy", "sqlite"]
 def _est(s: str, mono: bool, size: int = 13) -> float:
     """Generous text-width estimate, used only to space chips and text."""
     per = size * (0.6 if mono else 0.53)
-    return sum(per * 1.4 if ord(ch) > 0x2000 else per for ch in s)
+    return round(sum(per * 1.4 if ord(ch) > 0x2000 else per for ch in s), 2)
 
 
 class Svg:
@@ -117,7 +117,7 @@ class Svg:
     def text(self, x, y, s, size=14, weight=400, fill=None, anchor="start", mono=False):
         fam = MONO if mono else SANS
         self.add(
-            f'<text x="{x}" y="{y}" font-family="{escape(fam, {chr(39): "&apos;"})}" '
+            f'<text x="{round(x, 2)}" y="{y}" font-family="{escape(fam, {chr(39): "&apos;"})}" '
             f'font-size="{size}" font-weight="{weight}" fill="{fill or self.t["fg"]}" '
             f'text-anchor="{anchor}" xml:space="preserve">{escape(s)}</text>'
         )
