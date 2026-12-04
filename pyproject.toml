@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-triage-agent"
+version = "0.1.0"
+description = "Incident triage RAG + agent: hybrid runbook search, an MCP log-query server, cited answers and a 50-question eval gate."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Piyush Tiwari" }]
+requires-python = ">=3.10"
+keywords = ["rag", "mcp", "llm", "agents", "sre", "incident-response", "hybrid-search", "bm25", "evaluation"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "mcp>=2.0,<3",
+    "numpy>=1.26",
+    "rank-bm25>=0.2.2",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.40"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+triage = "triage.cli:main"
+
+[project.urls]
+Repository = "https://github.com/piyusht007/incident-triage-agent"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "SIM905"]

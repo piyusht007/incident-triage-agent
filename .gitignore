@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+.env
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Generated artefacts (rebuild with `triage seed-logs` / `triage ingest`)
+/.index/
+/data/logs.db
+/eval-results.json
+/eval_out.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
