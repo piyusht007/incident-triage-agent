@@ -54,7 +54,8 @@ jobs:
         run: triage eval --output eval-results.json
 
       - name: Triage demo (real stdio MCP round-trip)
-        run: triage ask --mcp "INC-1002: order confirmation emails are late and the orders queue keeps growing"
+        run: |
+          triage ask --mcp "INC-1002: order confirmation emails are late and the orders queue keeps growing"
 
       - name: Diagrams are up to date with their generator
         if: runner.os == 'Linux'
